@@ -13,9 +13,6 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v4
       
-    - name: Select Xcode
-      run: sudo xcode-select -s /Applications/Xcode.app
-      
     - name: Build
       run: |
         xcodebuild -project FaceSwap.xcodeproj \
@@ -23,17 +20,16 @@ jobs:
           -configuration Release \
           -destination "generic/platform=iOS" \
           -archivePath build/FaceSwap.xcarchive \
-          archive
+          archive CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
         
     - name: Export IPA
       run: |
-        xcodebuild -exportArchive \
-          -archivePath build/FaceSwap.xcarchive \
-          -exportPath build \
-          -exportOptionsPlist ExportOptions.plist
+        mkdir -p build/Payload
+        cp -r build/FaceSwap.xcarchive/Products/Applications/FaceSwap.app build/Payload/
+        cd build && zip -r FaceSwap.ipa Payload
         
     - name: Upload IPA
       uses: actions/upload-artifact@v4
       with:
         name: FaceSwap-iPA
-        path: build/*.ipa
+        path: build/FaceSwap.ipa
